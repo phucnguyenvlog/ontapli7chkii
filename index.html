@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập KHTN 7 (Vật Lý) | Luyện Tập Tương Tác</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800 leading-tight">Vật Lý 7</h1>
+                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Hệ thống ôn tập</p>
+                </div>
+            </div>
+            <div id="header-score" class="hidden text-sm font-semibold bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full border border-blue-100">
+                Điểm: <span id="current-score-display">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl overflow-hidden fade-in" id="app-container">
+            
+            <!-- Screen 1: Start -->
+            <div id="start-screen" class="p-8 md:p-12 text-center">
+                <div class="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fa-solid fa-book-open text-4xl text-blue-500"></i>
+                </div>
+                <h2 class="text-3xl font-bold mb-4 text-slate-800">Ôn Tập KHTN 7 (Phần Vật Lý)</h2>
+                <p class="text-slate-600 mb-8 max-w-lg mx-auto leading-relaxed">
+                    Bài trắc nghiệm được tổng hợp từ đề cương ôn tập. Bạn sẽ trả lời các câu hỏi về Ánh sáng, Từ trường và Âm thanh. Hệ thống sẽ tự động chấm điểm sau khi hoàn thành.
+                </p>
+                
+                <div class="flex flex-wrap justify-center gap-4 mb-8 text-sm">
+                    <div class="bg-slate-50 px-4 py-2 rounded-lg border border-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-slate-400"></i>
+                        <span class="font-medium text-slate-700">18 Câu hỏi</span>
+                    </div>
+                    <div class="bg-slate-50 px-4 py-2 rounded-lg border border-slate-100 flex items-center gap-2">
+                        <i class="fa-regular fa-clock text-slate-400"></i>
+                        <span class="font-medium text-slate-700">Không giới hạn t/g</span>
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-xl shadow-lg shadow-blue-200 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-lg w-full sm:w-auto">
+                    Bắt đầu làm bài <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+
+            <!-- Screen 2: Quiz -->
+            <div id="quiz-screen" class="hidden flex-col h-full">
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 h-2.5">
+                    <div id="progress-bar" class="bg-blue-500 h-2.5 transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+                
+                <div class="p-6 md:p-10 flex-grow flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider" id="question-counter">Câu 1 / 18</span>
+                        <span class="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded">Trắc nghiệm</span>
+                    </div>
+
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-8 leading-snug">
+                        <!-- Question goes here -->
+                    </h3>
+
+                    <div id="options-container" class="space-y-3 mb-8 flex-grow">
+                        <!-- Options go here -->
+                    </div>
+
+                    <div class="mt-auto flex justify-end">
+                        <button id="next-btn" onclick="nextQuestion()" class="hidden bg-slate-800 hover:bg-slate-900 text-white font-medium py-3 px-6 rounded-xl transition-colors shadow-md">
+                            Câu tiếp theo <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                        <button id="finish-btn" onclick="showResults()" class="hidden bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-6 rounded-xl transition-colors shadow-md">
+                            Hoàn thành bài thi <i class="fa-solid fa-check-double ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 3: Results -->
+            <div id="result-screen" class="hidden p-8 md:p-12 text-center fade-in">
+                <div id="result-icon" class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                    <!-- Icon injected via JS -->
+                </div>
+                <h2 id="result-title" class="text-3xl font-bold mb-2 text-slate-800">Hoàn thành bài tập!</h2>
+                <p class="text-slate-500 mb-8">Bạn đã hoàn thành hệ thống câu hỏi ôn tập.</p>
+                
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6 mb-8 flex justify-around">
+                    <div class="text-center">
+                        <div class="text-sm text-slate-500 mb-1 font-medium">Điểm số</div>
+                        <div class="text-4xl font-black text-blue-600"><span id="final-score">0</span><span class="text-2xl text-slate-400 font-bold">/18</span></div>
+                    </div>
+                    <div class="w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <div class="text-sm text-slate-500 mb-1 font-medium">Tỷ lệ đúng</div>
+                        <div class="text-4xl font-black text-slate-800"><span id="final-percentage">0</span>%</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="reviewAnswers()" class="bg-white border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold py-3 px-6 rounded-xl transition-all">
+                        <i class="fa-solid fa-list-check mr-2"></i> Xem lại đáp án
+                    </button>
+                    <button onclick="restartQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-all">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Làm lại từ đầu
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Screen 4: Review Answers -->
+            <div id="review-screen" class="hidden flex-col h-[80vh] max-h-[800px]">
+                 <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-white sticky top-0 z-10">
+                    <h2 class="text-xl font-bold text-slate-800">Chi tiết đáp án</h2>
+                    <button onclick="backToResults()" class="text-slate-500 hover:text-slate-800 font-medium px-3 py-1 bg-slate-100 rounded-lg">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại
+                    </button>
+                </div>
+                <div id="review-container" class="p-6 overflow-y-auto space-y-6 bg-slate-50">
+                    <!-- Review items injected via JS -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="text-center py-6 text-slate-400 text-sm">
+        <p>Tài liệu luyện tập Vật Lý 7 - Tạo tự động từ hình ảnh</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Database of questions extracted from images
+        const quizData = [
+            {
+                question: "Đơn vị của tần số là:",
+                options: ["A. Deciben (dB).", "B. Hertz (Hz)", "C. Niu tơn (N)", "D. Kilogam (Kg)"],
+                correctAnswer: 1 // Index 1 = B
+            },
+            {
+                question: "Phát biểu nào sau đây đúng với định luật phản xạ ánh sáng?",
+                options: [
+                    "A. Góc tới luôn nhỏ hơn góc phản xạ", 
+                    "B. Tia phản xạ nằm cùng phía với tia tới so với pháp tuyến", 
+                    "C. Góc phản xạ bằng góc tới và tia tới, tia phản xạ nằm trong cùng một mặt phẳng với tia tới.", 
+                    "D. Tia phản xạ vuông góc với tia tới"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Ảnh của một vật qua gương phẳng có tính chất nào sau đây?",
+                options: [
+                    "A. Ảnh thật, nhỏ hơn vật.", 
+                    "B. Ảnh ảo, bằng vật.", 
+                    "C. Ảnh thật, lớn hơn vật.", 
+                    "D. Ảnh ảo, nhỏ hơn vật."
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Từ trường là gì?",
+                options: [
+                    "A. Không gian xung quanh điện tích đứng yên.", 
+                    "B. Không gian xung quanh điện tích có khả năng tác dụng lực điện lên kim nam châm đặt trong nó", 
+                    "C. Không gian xung quanh nam châm, xung quanh dòng điện có khả năng tác dụng lực từ lên kim nam châm đặt trong nó", 
+                    "D. Không gian xung quanh dòng điện có khả năng tác dụng lực từ lên điện tích đặt trong nó"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Nam châm có thể hút vật nào sau đây?",
+                options: ["A. Nhôm.", "B. Đồng.", "C. Gỗ.", "D. Thép."],
+                correctAnswer: 3
+            },
+            {
+                question: "Đặt một kim nam châm tự do trên mặt bàn, sau một thời gian kim sẽ đứng yên theo hướng nào?",
+                options: ["A. Hướng Đông – Tây.", "B. Hướng bất kỳ.", "C. Hướng Bắc – Nam.", "D. Hướng từ trên xuống dưới."],
+                correctAnswer: 2
+            },
+            {
+                question: "Nếu đưa hai đầu của hai thanh nam châm lại gần nhau thấy chúng hút nhau, thì hai đầu đó là:",
+                options: [
+                    "A. Hai cực Bắc.", 
+                    "B. Hai cực Nam.", 
+                    "C. Một cực Bắc và một cực Nam.", 
+                    "D. Không phải là cực từ"
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Để tạo ra từ phổ của một nam châm, ta dùng cách nào sau đây?",
+                options: [
+                    "A. Đặt nam châm vào nước.", 
+                    "B. Chiếu ánh sáng vào nam châm.", 
+                    "C. Rắc mạt sắt lên tấm bìa đặt trên nam châm và gõ nhẹ.", 
+                    "D. Đốt nóng nam châm."
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Đường sức từ của nam châm <u>không</u> có đặc điểm nào sau đây?",
+                options: [
+                    "A. Càng gần hai cực, các đường sức từ càng gần nhau hơn.", 
+                    "B. Đường sức từ ở cực Bắc luôn nhiều hơn ở cực Nam.", 
+                    "C. Mỗi một điểm trong từ trường chỉ có một đường sức từ đi qua.", 
+                    "D. Đường sức từ có hướng đi vào cực Nam và đi ra cực Bắc của nam châm."
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Kí hiệu của đơn vị đo tần số là:",
+                options: ["A. m.", "B. s.", "C. Hz.", "D. N."],
+                correctAnswer: 2
+            },
+            {
+                question: "Khi chiếu một tia sáng vào gương phẳng, tia phản xạ sẽ nằm trong mặt phẳng nào?",
+                options: [
+                    "A. Mặt phẳng bất kỳ chứa tia tới.", 
+                    "B. Mặt phẳng vuông góc với gương.", 
+                    "C. Mặt phẳng chứa tia tới và pháp tuyến tại điểm tới.", 
+                    "D. Mặt phẳng song song với gương."
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "Ảnh của một vật tạo bởi gương phẳng có tính chất nào sau đây?",
+                options: [
+                    "A. Là ảnh thật, hứng được trên màn.", 
+                    "B. Là ảnh ảo, không hứng được trên màn.", 
+                    "C. Lớn hơn vật.", 
+                    "D. Nhỏ hơn vật."
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Khi dựng ảnh của một điểm sáng qua gương phẳng, cách làm đúng là:",
+                options: [
+                    "A. Lấy điểm đối xứng của vật qua gương.", 
+                    "B. Vẽ một tia phản xạ bất kỳ từ gương.", 
+                    "C. Lấy điểm cách gương xa hơn vật.", 
+                    "D. Vẽ ảnh nằm trên mặt gương."
+                ],
+                correctAnswer: 0
+            },
+            {
+                question: "Nam châm không thể hút vật nào sau đây?",
+                options: ["A. Nam châm.", "B. Đinh sắt.", "C. Thép.", "D. Thủy tinh."],
+                correctAnswer: 3
+            },
+            {
+                question: "Khi xoay kim nam châm lệch khỏi vị trí ban đầu rồi buông tay, kim sẽ:",
+                options: [
+                    "A. Giữ nguyên vị trí vừa xoay.", 
+                    "B. Quay về hướng Bắc – Nam ban đầu.", 
+                    "C. Quay ngẫu nhiên theo mọi hướng.", 
+                    "D. Dừng lại ngay lập tức."
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Một học sinh dùng la bàn để kiểm tra cực của một thanh nam châm. Khi đưa một đầu nam châm lại gần kim la bàn, thấy đầu Bắc của kim bị đẩy ra xa. Kết luận nào đúng?",
+                options: [
+                    "A. Đầu nam châm đó là cực Bắc.", 
+                    "B. Đầu nam châm đó là cực Nam.", 
+                    "C. Nam châm không có từ tính.", 
+                    "D. Không xác định được."
+                ],
+                correctAnswer: 0
+            },
+            {
+                question: "Dụng cụ nào sau đây cần thiết để tạo từ phổ?",
+                options: [
+                    "A. Pin và bóng đèn.", 
+                    "B. Nam châm và mạt sắt.", 
+                    "C. Nhiệt kế và cốc nước.", 
+                    "D. Thước và compa."
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Đường sức từ quanh một thanh nam châm là gì?",
+                options: [
+                    "A. Những đường cong biểu diễn lực điện.", 
+                    "B. Những đường biểu diễn từ trường của nam châm.", 
+                    "C. Những đường thẳng nối hai cực nam châm.", 
+                    "D. Những đường chỉ hướng chuyển động của vật."
+                ],
+                correctAnswer: 1
+            }
+        ];
+
+        // State variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = []; // Store user's selected index for each question
+        let hasAnsweredCurrent = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const reviewScreen = document.getElementById('review-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const nextBtn = document.getElementById('next-btn');
+        const finishBtn = document.getElementById('finish-btn');
+        const headerScore = document.getElementById('header-score');
+        const currentScoreDisplay = document.getElementById('current-score-display');
+
+        // Initialize / Start Quiz
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in');
+            headerScore.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            updateScoreDisplay();
+            loadQuestion();
+        }
+
+        // Load Question Data
+        function loadQuestion() {
+            hasAnsweredCurrent = false;
+            nextBtn.classList.add('hidden');
+            finishBtn.classList.add('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update UI Counters
+            questionCounter.innerText = `Câu ${currentQuestionIndex + 1} / ${quizData.length}`;
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Render Question text
+            questionText.innerHTML = `Câu ${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+
+            // Render Options
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = `option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 flex items-start gap-3 group`;
+                
+                // Option Letter (A, B, C, D) extracted from text
+                const letterMatch = option.match(/^([A-D])\./);
+                const letter = letterMatch ? letterMatch[1] : String.fromCharCode(65 + index);
+                const textOnly = option.replace(/^[A-D]\.\s*/, '');
+
+                button.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-sm group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors marker-icon">${letter}</span>
+                    <span class="mt-1 text-slate-700 font-medium">${textOnly}</span>
+                    <i class="status-icon ml-auto mt-1 hidden text-xl"></i>
+                `;
+                button.onclick = () => selectAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+            
+            // Re-trigger animation
+            quizScreen.classList.remove('fade-in');
+            void quizScreen.offsetWidth; // trigger reflow
+            quizScreen.classList.add('fade-in');
+        }
+
+        // Handle Answer Selection
+        function selectAnswer(selectedIndex, selectedButton) {
+            if (hasAnsweredCurrent) return; // Prevent multiple clicks
+            hasAnsweredCurrent = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            userAnswers[currentQuestionIndex] = selectedIndex;
+
+            const buttons = optionsContainer.querySelectorAll('button');
+            const isCorrect = selectedIndex === currentQuestion.correctAnswer;
+
+            if (isCorrect) score++;
+            updateScoreDisplay();
+
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-blue-400', 'cursor-pointer');
+                btn.classList.add('cursor-default');
+                
+                const marker = btn.querySelector('.marker-icon');
+                const statusIcon = btn.querySelector('.status-icon');
+
+                if (index === currentQuestion.correctAnswer) {
+                    // Highlight correct answer
+                    btn.classList.replace('border-slate-200', 'border-green-500');
+                    btn.classList.add('bg-green-50/50');
+                    marker.classList.replace('bg-slate-100', 'bg-green-500');
+                    marker.classList.replace('text-slate-600', 'text-white');
+                    marker.classList.remove('group-hover:bg-blue-50', 'group-hover:text-blue-600');
+                    statusIcon.className = 'status-icon ml-auto mt-1 text-xl fa-solid fa-circle-check text-green-500 block';
+                } else if (index === selectedIndex && !isCorrect) {
+                    // Highlight wrong answer
+                    btn.classList.replace('border-slate-200', 'border-red-400');
+                    btn.classList.add('bg-red-50/50');
+                    marker.classList.replace('bg-slate-100', 'bg-red-500');
+                    marker.classList.replace('text-slate-600', 'text-white');
+                    marker.classList.remove('group-hover:bg-blue-50', 'group-hover:text-blue-600');
+                    statusIcon.className = 'status-icon ml-auto mt-1 text-xl fa-solid fa-circle-xmark text-red-500 block';
+                } else {
+                    // Dim other options
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Show appropriate next button
+            if (currentQuestionIndex < quizData.length - 1) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.classList.add('fade-in');
+            } else {
+                finishBtn.classList.remove('hidden');
+                finishBtn.classList.add('fade-in');
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateScoreDisplay() {
+            currentScoreDisplay.innerText = score;
+        }
+
+        // Show Final Results
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            headerScore.classList.add('hidden');
+            progressBar.style.width = '100%';
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-percentage').innerText = percentage;
+
+            const iconContainer = document.getElementById('result-icon');
+            const titleElement = document.getElementById('result-title');
+
+            if (percentage >= 80) {
+                iconContainer.className = 'w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg bg-green-100 text-green-600';
+                iconContainer.innerHTML = '<i class="fa-solid fa-trophy text-4xl"></i>';
+                titleElement.innerText = "Xuất sắc!";
+                titleElement.className = "text-3xl font-bold mb-2 text-green-600";
+            } else if (percentage >= 50) {
+                iconContainer.className = 'w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg bg-blue-100 text-blue-600';
+                iconContainer.innerHTML = '<i class="fa-regular fa-thumbs-up text-4xl"></i>';
+                titleElement.innerText = "Khá tốt!";
+                titleElement.className = "text-3xl font-bold mb-2 text-blue-600";
+            } else {
+                iconContainer.className = 'w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg bg-orange-100 text-orange-600';
+                iconContainer.innerHTML = '<i class="fa-solid fa-book text-4xl"></i>';
+                titleElement.innerText = "Cần ôn tập thêm!";
+                titleElement.className = "text-3xl font-bold mb-2 text-orange-600";
+            }
+        }
+
+        // Generate Review Screen
+        function reviewAnswers() {
+            resultScreen.classList.add('hidden');
+            reviewScreen.classList.remove('hidden');
+            reviewScreen.classList.add('flex');
+
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+
+            quizData.forEach((item, index) => {
+                const userAns = userAnswers[index];
+                const isCorrect = userAns === item.correctAnswer;
+                const isUnanswered = userAns === null;
+
+                const card = document.createElement('div');
+                card.className = `bg-white p-5 rounded-xl border-l-4 shadow-sm ${isCorrect ? 'border-l-green-500' : (isUnanswered ? 'border-l-slate-300' : 'border-l-red-500')}`;
+                
+                let statusHtml = '';
+                if (isCorrect) {
+                    statusHtml = `<span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded flex items-center gap-1 w-max"><i class="fa-solid fa-check"></i> Đúng</span>`;
+                } else if (isUnanswered) {
+                    statusHtml = `<span class="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded flex items-center gap-1 w-max"><i class="fa-solid fa-minus"></i> Bỏ qua</span>`;
+                } else {
+                    statusHtml = `<span class="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded flex items-center gap-1 w-max"><i class="fa-solid fa-xmark"></i> Sai</span>`;
+                }
+
+                let optionsHtml = '';
+                item.options.forEach((opt, optIdx) => {
+                    let optClass = "text-slate-600 py-1";
+                    let icon = "";
+                    if (optIdx === item.correctAnswer) {
+                        optClass = "text-green-700 font-bold bg-green-50 px-2 rounded";
+                        icon = `<i class="fa-solid fa-check text-green-600 ml-2"></i>`;
+                    } else if (optIdx === userAns && !isCorrect) {
+                        optClass = "text-red-600 line-through bg-red-50 px-2 rounded";
+                        icon = `<i class="fa-solid fa-xmark text-red-600 ml-2"></i>`;
+                    }
+                    optionsHtml += `<div class="${optClass} mt-1">${opt}${icon}</div>`;
+                });
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <h4 class="font-bold text-slate-800">Câu ${index + 1}: ${item.question}</h4>
+                        ${statusHtml}
+                    </div>
+                    <div class="text-sm mt-2 space-y-1">
+                        ${optionsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function backToResults() {
+            reviewScreen.classList.add('hidden');
+            reviewScreen.classList.remove('flex');
+            resultScreen.classList.remove('hidden');
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            reviewScreen.classList.add('hidden');
+            reviewScreen.classList.remove('flex');
+            progressBar.style.width = '0%';
+            startScreen.classList.remove('hidden');
+            startScreen.classList.add('fade-in');
+        }
+
+    </script>
+</body>
+</html>
